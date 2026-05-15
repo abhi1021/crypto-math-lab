@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crypto Math Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300..700&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme="light"]{
+  --color-bg:#f7f6f2;--color-surface:#f9f8f5;--color-surface-2:#fbfbf9;
+  --color-surface-offset:#f3f0ec;--color-border:oklch(from #28251d l c h / 0.12);
+  --color-text:#28251d;--color-text-muted:#7a7974;--color-text-faint:#bab9b4;
+  --color-primary:#01696f;--color-primary-hover:#0c4e54;
+  --color-success:#437a22;--color-error:#a12c7b;--color-gold:#d19900;
+  --color-orange:#da7101;--color-blue:#006494;--color-purple:#7a39bb;
+  --shadow-sm:0 1px 2px oklch(0.2 0.01 80/0.06);
+  --shadow-md:0 4px 12px oklch(0.2 0.01 80/0.08);
+  --shadow-lg:0 12px 32px oklch(0.2 0.01 80/0.12);
+  --font-mono:'JetBrains Mono',monospace;--font-body:'Inter','Helvetica Neue',sans-serif;
+  --radius-sm:0.375rem;--radius-md:0.5rem;--radius-lg:0.75rem;--radius-xl:1rem;
+  --text-xs:clamp(0.75rem,0.7rem+0.25vw,0.875rem);
+  --text-sm:clamp(0.875rem,0.8rem+0.35vw,1rem);
+  --text-base:clamp(1rem,0.95rem+0.25vw,1.125rem);
+  --text-lg:clamp(1.125rem,1rem+0.75vw,1.5rem);
+  --text-xl:clamp(1.5rem,1.2rem+1.25vw,2.25rem);
+  --space-1:0.25rem;--space-2:0.5rem;--space-3:0.75rem;--space-4:1rem;
+  --space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;
+  --space-12:3rem;--space-16:4rem;
+}
+[data-theme="dark"]{
+  --color-bg:#0f1117;--color-surface:#171a22;--color-surface-2:#1e2130;
+  --color-surface-offset:#1a1d28;--color-border:oklch(from #cdccca l c h / 0.1);
+  --color-text:#e8e9ec;--color-text-muted:#8a8d98;--color-text-faint:#4a4d58;
+  --color-primary:#4f98a3;--color-primary-hover:#227f8b;
+  --color-success:#6daa45;--color-error:#d163a7;--color-gold:#e8af34;
+  --color-orange:#fdab43;--color-blue:#5591c7;--color-purple:#a86fdf;
+  --shadow-sm:0 1px 2px oklch(0 0 0/0.3);
+  --shadow-md:0 4px 12px oklch(0 0 0/0.4);
+  --shadow-lg:0 12px 32px oklch(0 0 0/0.5);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth;}
+body{min-height:100dvh;font-family:var(--font-body);font-size:var(--text-base);color:var(--color-text);background:var(--color-bg);line-height:1.6;}
+img,svg{display:block;max-width:100%;}
+button{cursor:pointer;background:none;border:none;font:inherit;color:inherit;}
+input{font:inherit;color:inherit;}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0;}
+
+/* Layout */
+.app-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:var(--space-4) var(--space-8);
+  border-bottom:1px solid var(--color-border);
+  background:var(--color-surface);
+  position:sticky;top:0;z-index:100;
+}
+.logo{display:flex;align-items:center;gap:var(--space-3);}
+.logo-mark{width:36px;height:36px;}
+.logo-text{font-size:var(--text-lg);font-weight:700;letter-spacing:-0.02em;}
+.logo-sub{font-size:var(--text-xs);color:var(--color-text-muted);font-family:var(--font-mono);}
+.theme-toggle{
+  width:36px;height:36px;border-radius:var(--radius-md);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--color-text-muted);
+  transition:background 180ms,color 180ms;
+}
+.theme-toggle:hover{background:var(--color-surface-offset);color:var(--color-text);}
+
+.main{max-width:1100px;margin:0 auto;padding:var(--space-8) var(--space-6);}
+
+/* Input Section */
+.input-section{
+  background:var(--color-surface);border:1px solid var(--color-border);
+  border-radius:var(--radius-xl);padding:var(--space-8);margin-bottom:var(--space-8);
+  box-shadow:var(--shadow-md);
+}
+.input-label{font-size:var(--text-lg);font-weight:600;margin-bottom:var(--space-2);}
+.input-desc{color:var(--color-text-muted);font-size:var(--text-sm);margin-bottom:var(--space-6);}
+.input-row{display:flex;gap:var(--space-4);align-items:flex-end;flex-wrap:wrap;}
+.field{flex:1;min-width:180px;}
+.field label{display:block;font-size:var(--text-sm);font-weight:500;margin-bottom:var(--space-2);color:var(--color-text-muted);}
+.field input{
+  width:100%;padding:var(--space-3) var(--space-4);
+  background:var(--color-bg);border:1px solid var(--color-border);
+  border-radius:var(--radius-md);font-family:var(--font-mono);font-size:var(--text-base);
+  color:var(--color-text);transition:border-color 180ms,box-shadow 180ms;
+}
+.field input:focus{outline:none;border-color:var(--color-primary);box-shadow:0 0 0 3px oklch(from var(--color-primary) l c h/0.15);}
+.btn-run{
+  padding:var(--space-3) var(--space-8);
+  background:var(--color-primary);color:#fff;
+  border-radius:var(--radius-md);font-weight:600;font-size:var(--text-sm);
+  transition:background 180ms,transform 80ms;white-space:nowrap;
+  min-height:44px;
+}
+.btn-run:hover{background:var(--color-primary-hover);}
+.btn-run:active{transform:scale(0.98);}
+.presets{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-4);}
+.preset-btn{
+  padding:var(--space-1) var(--space-3);font-size:var(--text-xs);
+  border:1px solid var(--color-border);border-radius:var(--radius-full);
+  color:var(--color-text-muted);font-family:var(--font-mono);
+  transition:all 180ms;
+}
+.preset-btn:hover{border-color:var(--color-primary);color:var(--color-primary);background:oklch(from var(--color-primary) l c h/0.08);}
+
+/* Phase Cards */
+.phases-grid{display:flex;flex-direction:column;gap:var(--space-6);}
+.phase-card{
+  background:var(--color-surface);border:1px solid var(--color-border);
+  border-radius:var(--radius-xl);overflow:hidden;
+  box-shadow:var(--shadow-sm);opacity:0;transform:translateY(16px);
+  transition:opacity 400ms,transform 400ms,box-shadow 180ms;
+}
+.phase-card.visible{opacity:1;transform:translateY(0);}
+.phase-card:hover{box-shadow:var(--shadow-md);}
+.phase-header{
+  display:flex;align-items:center;gap:var(--space-4);
+  padding:var(--space-5) var(--space-6);
+  border-bottom:1px solid var(--color-border);
+  cursor:pointer;user-select:none;
+}
+.phase-num{
+  width:36px;height:36px;border-radius:var(--radius-full);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-mono);font-weight:700;font-size:var(--text-sm);
+  flex-shrink:0;
+}
+.phase-title-wrap{flex:1;}
+.phase-title{font-weight:600;font-size:var(--text-base);}
+.phase-subtitle{font-size:var(--text-xs);color:var(--color-text-muted);font-family:var(--font-mono);}
+.phase-badge{
+  display:flex;align-items:center;gap:var(--space-2);
+  padding:var(--space-1) var(--space-3);border-radius:var(--radius-full);
+  font-size:var(--text-xs);font-weight:600;font-family:var(--font-mono);
+  white-space:nowrap;
+}
+.badge-pass{background:oklch(from var(--color-success) l c h/0.15);color:var(--color-success);}
+.badge-fail{background:oklch(from var(--color-error) l c h/0.15);color:var(--color-error);}
+.badge-type{background:oklch(from var(--color-purple) l c h/0.15);color:var(--color-purple);}
+.chevron{transition:transform 300ms;color:var(--color-text-muted);}
+.phase-card.collapsed .chevron{transform:rotate(-90deg);}
+.phase-body{padding:var(--space-6);transition:height 300ms;}
+.phase-card.collapsed .phase-body{display:none;}
+
+/* Steps inside phases */
+.steps-list{display:flex;flex-direction:column;gap:var(--space-4);}
+.step-item{
+  display:grid;grid-template-columns:auto 1fr;gap:var(--space-4);
+  align-items:start;
+}
+.step-dot{
+  width:10px;height:10px;border-radius:50%;margin-top:7px;flex-shrink:0;
+}
+.step-content{}
+.step-label{font-weight:600;font-size:var(--text-sm);margin-bottom:var(--space-1);}
+.step-computation{
+  font-family:var(--font-mono);font-size:var(--text-sm);
+  background:var(--color-surface-offset);padding:var(--space-2) var(--space-3);
+  border-radius:var(--radius-sm);margin:var(--space-2) 0;
+  color:var(--color-primary);word-break:break-all;
+}
+.step-reasoning{font-size:var(--text-sm);color:var(--color-text-muted);}
+.step-check{
+  display:inline-flex;align-items:center;gap:var(--space-1);
+  font-size:var(--text-xs);font-family:var(--font-mono);
+  padding:var(--space-1) var(--space-2);border-radius:var(--radius-sm);
+  margin-top:var(--space-2);
+}
+.check-ok{background:oklch(from var(--color-success) l c h/0.12);color:var(--color-success);}
+.check-fail{background:oklch(from var(--color-error) l c h/0.12);color:var(--color-error);}
+
+/* Table */
+.math-table{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:var(--text-sm);margin-top:var(--space-4);}
+.math-table th{
+  text-align:left;padding:var(--space-2) var(--space-3);
+  border-bottom:1px solid var(--color-border);
+  color:var(--color-text-muted);font-size:var(--text-xs);font-weight:600;
+  text-transform:uppercase;letter-spacing:0.05em;
+}
+.math-table td{
+  padding:var(--space-2) var(--space-3);
+  border-bottom:1px solid oklch(from var(--color-border) l c h/0.5);
+}
+.math-table tr:last-child td{border-bottom:none;}
+.math-table tr:hover td{background:var(--color-surface-offset);}
+.highlight-row td{background:oklch(from var(--color-primary) l c h/0.08)!important;color:var(--color-primary);font-weight:600;}
+
+/* Summary */
+.summary-card{
+  background:linear-gradient(135deg,oklch(from var(--color-primary) l c h/0.08),oklch(from var(--color-purple) l c h/0.06));
+  border:1px solid oklch(from var(--color-primary) l c h/0.25);
+  border-radius:var(--radius-xl);padding:var(--space-8);
+  margin-top:var(--space-6);opacity:0;transform:translateY(16px);
+  transition:opacity 400ms,transform 400ms;
+}
+.summary-card.visible{opacity:1;transform:translateY(0);}
+.summary-title{font-size:var(--text-lg);font-weight:700;margin-bottom:var(--space-6);}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--space-4);}
+.summary-item{}
+.summary-key{font-size:var(--text-xs);color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.05em;font-family:var(--font-mono);margin-bottom:var(--space-1);}
+.summary-val{font-family:var(--font-mono);font-size:var(--text-base);font-weight:600;color:var(--color-primary);}
+
+/* JSON panel */
+.json-toggle{
+  display:flex;align-items:center;gap:var(--space-2);
+  font-size:var(--text-sm);color:var(--color-text-muted);
+  padding:var(--space-2) var(--space-4);border-radius:var(--radius-md);
+  margin-top:var(--space-4);border:1px solid var(--color-border);
+  transition:all 180ms;width:fit-content;
+}
+.json-toggle:hover{border-color:var(--color-primary);color:var(--color-primary);}
+.json-panel{
+  background:var(--color-bg);border:1px solid var(--color-border);
+  border-radius:var(--radius-md);padding:var(--space-4);
+  font-family:var(--font-mono);font-size:var(--text-xs);
+  line-height:1.8;overflow-x:auto;margin-top:var(--space-3);
+  display:none;max-height:400px;overflow-y:auto;
+}
+.json-panel.open{display:block;}
+.json-key{color:var(--color-blue);}
+.json-str{color:var(--color-success);}
+.json-num{color:var(--color-orange);}
+.json-bool{color:var(--color-purple);}
+
+/* Empty state */
+.empty-state{
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:var(--space-16) var(--space-8);color:var(--color-text-muted);
+}
+.empty-icon{margin-bottom:var(--space-4);opacity:0.4;}
+.empty-state h3{color:var(--color-text);margin-bottom:var(--space-2);font-size:var(--text-lg);}
+.empty-state p{max-width:40ch;font-size:var(--text-sm);}
+
+/* Responsive */
+@media(max-width:640px){
+  .main{padding:var(--space-4) var(--space-4);}
+  .app-header{padding:var(--space-4);}
+  .input-section{padding:var(--space-6) var(--space-4);}
+  .phase-body{padding:var(--space-4);}
+  .summary-grid{grid-template-columns:1fr 1fr;}
+}
+
+/* Phase colors */
+.p1 .phase-num{background:oklch(from var(--color-blue) l c h/0.15);color:var(--color-blue);}
+.p1 .step-dot{background:var(--color-blue);}
+.p2 .phase-num{background:oklch(from var(--color-orange) l c h/0.15);color:var(--color-orange);}
+.p2 .step-dot{background:var(--color-orange);}
+.p3 .phase-num{background:oklch(from var(--color-gold) l c h/0.15);color:var(--color-gold);}
+.p3 .step-dot{background:var(--color-gold);}
+.p4 .phase-num{background:oklch(from var(--color-purple) l c h/0.15);color:var(--color-purple);}
+.p4 .step-dot{background:var(--color-purple);}
+.p5 .phase-num{background:oklch(from var(--color-primary) l c h/0.15);color:var(--color-primary);}
+.p5 .step-dot{background:var(--color-primary);}
+
+/* Animated number counter */
+@keyframes count-up{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.anim-in{animation:count-up 300ms ease-out forwards;}
+
+/* Highlight math */
+.math{
+  display:inline;font-family:var(--font-mono);font-weight:600;
+  color:var(--color-gold);
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="logo">
+    <svg class="logo-mark" viewBox="0 0 36 36" fill="none" aria-label="Crypto Math Lab logo">
+      <rect width="36" height="36" rx="8" fill="currentColor" opacity="0.1"/>
+      <path d="M8 18 L14 12 L20 18 L26 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="18" cy="22" r="5" stroke="currentColor" stroke-width="2"/>
+      <path d="M15 22 L17 24 L21 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <div class="logo-text">Crypto Math Lab</div>
+      <div class="logo-sub">Number Theory Visualizer</div>
+    </div>
+  </div>
+  <button class="theme-toggle" data-theme-toggle aria-label="Toggle theme">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+</header>
+
+<main class="main">
+  <section class="input-section">
+    <div class="input-label">Multi-Step Number Theory Engine</div>
+    <div class="input-desc">Enter an integer N ≥ 2. Watch all 5 phases execute: validation → prime factorization → Euler's totient → modular exponentiation → RSA key derivation.</div>
+    <div class="input-row">
+      <div class="field">
+        <label for="nInput">N (integer ≥ 2)</label>
+        <input type="number" id="nInput" value="77" min="2" max="9999" step="1" placeholder="e.g. 77">
+      </div>
+      <div class="field" style="max-width:140px">
+        <label for="baseInput">Base b (for mod exp)</label>
+        <input type="number" id="baseInput" value="2" min="2" max="100" step="1" placeholder="2">
+      </div>
+      <div class="field" style="max-width:140px">
+        <label for="expInput">RSA e (public key)</label>
+        <input type="number" id="expInput" value="17" min="3" max="999" step="2" placeholder="17">
+      </div>
+      <button class="btn-run" id="runBtn" onclick="runAll()">▶ Run All Phases</button>
+    </div>
+    <div class="presets">
+      <span style="font-size:var(--text-xs);color:var(--color-text-muted);padding:var(--space-1) 0;">Try:</span>
+      <button class="preset-btn" onclick="setPreset(77,2,17)">N=77 (7×11)</button>
+      <button class="preset-btn" onclick="setPreset(221,2,11)">N=221 (13×17)</button>
+      <button class="preset-btn" onclick="setPreset(3233,2,17)">N=3233 (61×53)</button>
+      <button class="preset-btn" onclick="setPreset(360,2,7)">N=360 (composite)</button>
+      <button class="preset-btn" onclick="setPreset(97,2,5)">N=97 (prime)</button>
+      <button class="preset-btn" onclick="setPreset(1024,2,3)">N=1024 (2^10)</button>
+    </div>
+  </section>
+
+  <div id="outputArea">
+    <div class="empty-state">
+      <div class="empty-icon">
+        <svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="8" y="8" width="48" height="48" rx="8"/>
+          <path d="M20 32 L28 24 L36 32 L44 24"/>
+          <circle cx="32" cy="42" r="6"/>
+          <path d="M28 42 L31 45 L36 40"/>
+        </svg>
+      </div>
+      <h3>Enter a number to begin</h3>
+      <p>Choose a preset or enter any integer N ≥ 2 to watch all 5 phases of number theory reasoning execute live.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+// ─── Math engine ────────────────────────────────────────────────────────────
+
+function gcd(a, b) {
+  while (b) { [a, b] = [b, a % b]; }
+  return a;
+}
+
+function extGcd(a, b) {
+  // Returns {g, x, y} such that ax + by = g
+  if (b === 0) return {g: a, x: 1, y: 0};
+  const {g, x, y} = extGcd(b, a % b);
+  return {g, x: y, y: x - Math.floor(a / b) * y};
+}
+
+function modInverse(e, phi) {
+  const {g, x} = extGcd(e, phi);
+  if (g !== 1) return null;
+  return ((x % phi) + phi) % phi;
+}
+
+function primeFactorization(n) {
+  // Returns array of {prime, exp} objects + step log
+  const steps = [];
+  const factors = {};
+  let rem = n;
+  for (let p = 2; p * p <= rem; p++) {
+    while (rem % p === 0) {
+      factors[p] = (factors[p] || 0) + 1;
+      rem = rem / p;
+      steps.push({divisor: p, quotient: rem, note: `${n} still has remaining factor ${rem}`});
+    }
+  }
+  if (rem > 1) {
+    factors[rem] = (factors[rem] || 0) + 1;
+    steps.push({divisor: rem, quotient: 1, note: `${rem} is prime`});
+  }
+  const factorList = Object.entries(factors).map(([p, e]) => ({prime: Number(p), exp: e}));
+  return {factorList, steps};
+}
+
+function eulerTotient(factorList) {
+  // φ(p^k) = p^(k-1) * (p-1)
+  let phi = 1;
+  const breakdown = [];
+  for (const {prime: p, exp: k} of factorList) {
+    const part = Math.pow(p, k - 1) * (p - 1);
+    breakdown.push({p, k, formula: k > 1 ? `φ(${p}^${k}) = ${p}^${k-1}×(${p}-1) = ${part}` : `φ(${p}) = ${p}-1 = ${part}`, value: part});
+    phi *= part;
+  }
+  return {phi, breakdown};
+}
+
+function modExp(base, exp, mod) {
+  // Fast exponentiation with step log
+  const steps = [];
+  const bits = exp.toString(2);
+  let result = 1n;
+  const bigBase = BigInt(base);
+  const bigMod = BigInt(mod);
+  let cur = bigBase % bigMod;
+
+  steps.push({bit: '-', action: 'init', result: 1n, cur, exp_remaining: bits});
+
+  for (let i = 0; i < bits.length; i++) {
+    const bit = bits[i];
+    const prevResult = result;
+    result = (result * result) % bigMod;
+    let action = `Square: ${prevResult}² mod ${mod} = ${result}`;
+    if (bit === '1') {
+      const beforeMul = result;
+      result = (result * cur) % bigMod;
+      action += ` → Multiply: ×${cur % bigMod} mod ${mod} = ${result}`;
+    }
+    steps.push({bit, action, result, squaredBase: cur});
+    cur = (cur * cur) % bigMod;
+  }
+  return {result: Number(result), steps};
+}
+
+function extEuclidSteps(a, b) {
+  // Returns table of steps for extended Euclidean algorithm
+  const rows = [];
+  let [old_r, r] = [a, b];
+  let [old_s, s] = [1, 0];
+  let [old_t, t] = [0, 1];
+  while (r !== 0) {
+    const q = Math.floor(old_r / r);
+    rows.push({q, r: old_r, s: old_s, t: old_t, eq: `${old_r} = ${q}×${r} + ${old_r - q*r}`});
+    [old_r, r] = [r, old_r - q * r];
+    [old_s, s] = [s, old_s - q * s];
+    [old_t, t] = [t, old_t - q * t];
+  }
+  rows.push({q: '-', r: old_r, s: old_s, t: old_t, eq: `gcd = ${old_r}`});
+  return {gcd: old_r, x: old_s, y: old_t, rows};
+}
+
+// ─── Phase computation ───────────────────────────────────────────────────────
+
+function computeAll(N, base, eKey) {
+  const result = {};
+
+  // Phase 1: Validation
+  result.p1 = {
+    passed: N >= 2 && Number.isInteger(N),
+    reasoning_type: 'ARITHMETIC',
+    value: N,
+    note: N >= 2 ? `${N} is a valid integer ≥ 2` : `Invalid: must be integer ≥ 2`
+  };
+  if (!result.p1.passed) return result;
+
+  // Phase 2: Prime Factorization
+  const {factorList, steps: fsteps} = primeFactorization(N);
+  const facStr = factorList.map(({prime:p,exp:k}) => k>1?`${p}^${k}`:String(p)).join(' × ');
+  const verify2 = factorList.reduce((acc,{prime:p,exp:k})=>acc*Math.pow(p,k),1);
+  result.p2 = {
+    factorList, steps: fsteps,
+    factorString: facStr,
+    verify: verify2 === N,
+    verifyStr: `${facStr} = ${verify2}`,
+    reasoning_type: 'PRIMALITY',
+    isPrime: factorList.length === 1 && factorList[0].exp === 1
+  };
+
+  // Phase 3: Euler's Totient
+  const {phi, breakdown} = eulerTotient(factorList);
+  result.p3 = {
+    phi, breakdown,
+    formula: breakdown.map(b=>b.formula).join(' × '),
+    verify: phi < N && phi >= 1,
+    verifyStr: `φ(${N}) = ${phi} — check: ${phi} < ${N} and ${phi} ≥ 1`,
+    reasoning_type: 'ARITHMETIC'
+  };
+
+  // Phase 4: Modular Exponentiation
+  const {result: modResult, steps: msteps} = modExp(base, phi, N);
+  const gcdBN = gcd(base, N);
+  const eulerShouldBe1 = gcdBN === 1;
+  result.p4 = {
+    base, phi, N,
+    result: modResult,
+    steps: msteps.slice(1),
+    bits: phi.toString(2),
+    verify: eulerShouldBe1 ? modResult === 1 : true,
+    verifyStr: eulerShouldBe1
+      ? `gcd(${base},${N})=1 → by Euler: ${base}^φ(${N}) ≡ 1 (mod ${N}), got ${modResult} ${modResult===1?'✓':'✗'}`
+      : `gcd(${base},${N})=${gcdBN}≠1 → Euler's theorem doesn't apply here`,
+    reasoning_type: 'MODULAR'
+  };
+
+  // Phase 5: RSA (only if N = p × q, exactly two distinct primes)
+  const isRSACandidiate = factorList.length === 2 && factorList[0].exp === 1 && factorList[1].exp === 1;
+  if (isRSACandidiate) {
+    const phi5 = result.p3.phi;
+    const gcdEPhi = gcd(eKey, phi5);
+    const eValid = gcdEPhi === 1;
+    const d = eValid ? modInverse(eKey, phi5) : null;
+    const {rows: euclidRows} = extEuclidSteps(eKey, phi5);
+    const verify5 = d !== null && ((eKey * d) % phi5 === 1);
+    result.p5 = {
+      p: factorList[0].prime,
+      q: factorList[1].prime,
+      phi: phi5, e: eKey, d, N,
+      eValid, gcdEPhi,
+      euclidRows,
+      verify: verify5,
+      verifyStr: d ? `${eKey} × ${d} = ${eKey*d}, and ${eKey*d} mod ${phi5} = ${(eKey*d)%phi5} ${verify5?'≡ 1 ✓':'≠ 1 ✗'}` : `e=${eKey} shares factor ${gcdEPhi} with φ(N)=${phi5} — choose a different e`,
+      reasoning_type: 'CRYPTOGRAPHIC'
+    };
+  } else {
+    result.p5 = {
+      skipped: true,
+      reason: result.p2.isPrime
+        ? `N=${N} is prime — RSA requires composite N = p × q`
+        : factorList.length > 2 || factorList.some(f=>f.exp>1)
+          ? `N=${N} has factorization ${facStr} — RSA Phase shown only for N = p × q (two distinct primes)`
+          : 'N/A',
+      reasoning_type: 'CRYPTOGRAPHIC'
+    };
+  }
+
+  return result;
+}
+
+// ─── Rendering ───────────────────────────────────────────────────────────────
+
+function renderJSON(obj) {
+  return JSON.stringify(obj, (k, v) => typeof v === 'bigint' ? v.toString() : v, 2)
+    .replace(/("[\w_]+")\s*:/g, '<span class="json-key">$1</span>:')
+    .replace(/:\s*(".*?")/g, ': <span class="json-str">$1</span>')
+    .replace(/:\s*(\d+\.?\d*)/g, ': <span class="json-num">$1</span>')
+    .replace(/:\s*(true|false)/g, ': <span class="json-bool">$1</span>');
+}
+
+function badge(text, cls) {
+  return `<span class="phase-badge ${cls}">${text}</span>`;
+}
+
+function checkBadge(passed, text) {
+  return `<span class="step-check ${passed?'check-ok':'check-fail'}">${passed?'✓':'✗'} ${text}</span>`;
+}
+
+function buildPhase(num, title, subtitle, color, bodyHTML, jsonObj) {
+  const jsonId = `json-${num}`;
+  return `
+  <div class="phase-card p${num} visible" style="transition-delay:${(num-1)*80}ms">
+    <div class="phase-header" onclick="togglePhase(this)">
+      <div class="phase-num">${num}</div>
+      <div class="phase-title-wrap">
+        <div class="phase-title">${title}</div>
+        <div class="phase-subtitle">${subtitle}</div>
+      </div>
+      ${badge(color, 'badge-type')}
+      <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="phase-body">
+      ${bodyHTML}
+      <button class="json-toggle" onclick="toggleJSON('${jsonId}')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 8l-4 4 4 4M17 8l4 4-4 4M14 4l-4 16"/></svg>
+        View raw JSON output
+      </button>
+      <div class="json-panel" id="${jsonId}">${renderJSON(jsonObj)}</div>
+    </div>
+  </div>`;
+}
+
+function renderAll(data, N, base, eKey) {
+  const el = document.getElementById('outputArea');
+  let html = '<div class="phases-grid">';
+
+  // Phase 1
+  const p1 = data.p1;
+  html += buildPhase(1, 'Input Validation', 'ARITHMETIC reasoning', 'ARITHMETIC',
+    `<div class="steps-list">
+      <div class="step-item">
+        <div class="step-dot"></div>
+        <div class="step-content">
+          <div class="step-label">Validate N = ${N}</div>
+          <div class="step-computation">${N} is integer ≥ 2: ${p1.passed}</div>
+          <div class="step-reasoning">${p1.note}</div>
+          ${checkBadge(p1.passed, p1.passed ? 'Validation passed — proceeding' : 'Validation FAILED — halting')}
+          ${badge('ARITHMETIC', 'badge-type')}
+        </div>
+      </div>
+    </div>`,
+    {phase:1, step_label:'Input Validation', reasoning_type:'ARITHMETIC',
+     computation:`N=${N} ≥ 2: ${p1.passed}`, result:N,
+     self_check:{passed:p1.passed, verification:p1.note},
+     next_step:'Prime factorization via trial division'});
+
+  if (!p1.passed) { el.innerHTML = html + '</div>'; return; }
+
+  // Phase 2
+  const p2 = data.p2;
+  let factorRows = '';
+  let lastN = N;
+  for (const s of p2.steps) {
+    factorRows += `<tr><td>${lastN}</td><td>${s.divisor}</td><td>${s.quotient}</td><td>${s.note}</td></tr>`;
+    lastN = s.quotient;
+  }
+  const p2body = `
+    <div class="step-label" style="margin-bottom:var(--space-3)">Prime Factorization: <span class="math">N = ${p2.factorString}</span></div>
+    <table class="math-table">
+      <thead><tr><th>Remaining</th><th>Divisor</th><th>Quotient</th><th>Note</th></tr></thead>
+      <tbody>${factorRows}</tbody>
+    </table>
+    <div style="margin-top:var(--space-4)">
+      ${checkBadge(p2.verify, `Verification: ${p2.verifyStr}`)}
+      ${badge('PRIMALITY', 'badge-type')}
+      ${p2.isPrime ? badge('PRIME', 'badge-pass') : badge('COMPOSITE', 'badge-type')}
+    </div>`;
+  html += buildPhase(2, 'Prime Factorization', `N = ${p2.factorString}`, 'PRIMALITY', p2body,
+    {phase:2, step_label:'Trial Division',reasoning_type:'PRIMALITY',
+     computation:`N=${N} = ${p2.factorString}`, result:p2.factorList,
+     self_check:{passed:p2.verify, verification:p2.verifyStr},
+     next_step:"Compute Euler's totient φ(N)"});
+
+  // Phase 3
+  const p3 = data.p3;
+  let totientRows = '';
+  for (const b of p3.breakdown) {
+    totientRows += `<tr><td>${b.p}</td><td>${b.k}</td><td>${b.formula}</td><td>${b.value}</td></tr>`;
+  }
+  const p3body = `
+    <div class="step-label" style="margin-bottom:var(--space-3)">
+      φ(${N}) = ${p3.breakdown.map(b=>b.formula.split('=').pop().trim()).join(' × ')} = <span class="math">${p3.phi}</span>
+    </div>
+    <table class="math-table">
+      <thead><tr><th>Prime p</th><th>Exponent k</th><th>Formula φ(p^k)</th><th>Value</th></tr></thead>
+      <tbody>${totientRows}</tbody>
+    </table>
+    <div style="margin-top:var(--space-4)">
+      ${checkBadge(p3.verify, p3.verifyStr)}
+      ${badge('ARITHMETIC', 'badge-type')}
+    </div>`;
+  html += buildPhase(3, "Euler's Totient φ(N)", `φ(${N}) = ${p3.phi}`, 'ARITHMETIC', p3body,
+    {phase:3, step_label:"Euler's Totient", reasoning_type:'ARITHMETIC',
+     formula:p3.formula, value:p3.phi,
+     self_check:{passed:p3.verify, verification:p3.verifyStr},
+     next_step:`Compute ${base}^${p3.phi} mod ${N} via fast exponentiation`});
+
+  // Phase 4
+  const p4 = data.p4;
+  let expRows = '';
+  for (const s of p4.steps) {
+    expRows += `<tr><td>${s.bit}</td><td>${s.action}</td><td>${s.result}</td></tr>`;
+  }
+  const p4body = `
+    <div class="step-label" style="margin-bottom:var(--space-3)">
+      Compute <span class="math">${base}^${p3.phi} mod ${N}</span> — Binary exponent: <span class="math">${p4.bits}</span>
+    </div>
+    <table class="math-table">
+      <thead><tr><th>Bit</th><th>Action (square &amp; multiply)</th><th>Running result</th></tr></thead>
+      <tbody>${expRows}</tbody>
+    </table>
+    <div class="step-computation" style="margin-top:var(--space-4)">${base}^φ(${N}) mod ${N} = ${base}^${p3.phi} mod ${N} = <strong>${p4.result}</strong></div>
+    <div style="margin-top:var(--space-2)">
+      ${checkBadge(p4.verify, p4.verifyStr)}
+      ${badge('MODULAR', 'badge-type')}
+    </div>`;
+  html += buildPhase(4, 'Modular Exponentiation', `${base}^φ(N) mod N = ${p4.result}`, 'MODULAR', p4body,
+    {phase:4, step_label:'Fast Exponentiation', reasoning_type:'MODULAR',
+     base, exponent:p3.phi, modulus:N, result:p4.result,
+     self_check:{passed:p4.verify, verification:p4.verifyStr},
+     next_step: data.p5?.skipped ? 'RSA N/A — see note' : 'RSA key derivation via Extended Euclidean'});
+
+  // Phase 5
+  const p5 = data.p5;
+  let p5body = '';
+  if (p5.skipped) {
+    p5body = `
+      <div class="step-computation" style="color:var(--color-text-muted)">${p5.reason}</div>
+      ${badge('CRYPTOGRAPHIC', 'badge-type')}`;
+  } else {
+    let eRows = '';
+    for (const r of p5.euclidRows) {
+      eRows += `<tr><td>${r.q}</td><td>${r.r}</td><td>${r.s}</td><td>${r.t}</td><td>${r.eq}</td></tr>`;
+    }
+    p5body = `
+      <div class="step-label" style="margin-bottom:var(--space-3)">
+        Find d = e⁻¹ mod φ(N) — Extended Euclidean Algorithm on <span class="math">e=${p5.e}, φ(N)=${p5.phi}</span>
+      </div>
+      ${!p5.eValid ? `<div class="step-computation" style="color:var(--color-error)">e=${p5.e} and φ(N)=${p5.phi} share factor ${p5.gcdEPhi} — e is invalid. Choose a coprime e.</div>` : ''}
+      <table class="math-table">
+        <thead><tr><th>Quotient q</th><th>Remainder r</th><th>Coefficient s (e side)</th><th>Coefficient t (φ side)</th><th>Equation</th></tr></thead>
+        <tbody>${eRows}</tbody>
+      </table>
+      ${p5.d !== null ? `
+        <div class="step-computation" style="margin-top:var(--space-4)">
+          Public key: (e=${p5.e}, N=${N}) &nbsp;|&nbsp; Private key: (d=${p5.d}, N=${N})
+        </div>
+      ` : ''}
+      <div style="margin-top:var(--space-2)">
+        ${checkBadge(p5.verify, p5.verifyStr)}
+        ${badge('CRYPTOGRAPHIC', 'badge-type')}
+      </div>`;
+  }
+  const p5json = p5.skipped
+    ? {phase:5, step_label:'RSA Key Derivation', reasoning_type:'CRYPTOGRAPHIC', skipped:true, reason:p5.reason}
+    : {phase:5, step_label:'RSA Key Derivation', reasoning_type:'CRYPTOGRAPHIC',
+       e:p5.e, d:p5.d, N:p5.N, phi:p5.phi,
+       self_check:{passed:p5.verify, verification:p5.verifyStr}};
+  html += buildPhase(5, 'RSA Key Derivation', p5.skipped ? p5.reason.substring(0,50)+'…' : `e=${p5.e}, d=${p5.d || '?'}, N=${N}`, 'CRYPTOGRAPHIC', p5body, p5json);
+
+  // Summary
+  html += `</div>`;
+
+  const summaryData = {
+    input: N, prime_factorization: p2.factorString,
+    totient: `φ(${N}) = ${p3.phi}`,
+    euler_verification: `${base}^${p3.phi} mod ${N} = ${p4.result} ${p4.verify?'✓':'✗'}`,
+    rsa_keys: p5.skipped ? `N/A (${p5.reason})` : `e=${p5.e}, d=${p5.d}, n=${N}`,
+    reasoning_types_used: ['ARITHMETIC','PRIMALITY','MODULAR','CRYPTOGRAPHIC']
+  };
+
+  html += `
+  <div class="summary-card visible" style="transition-delay:500ms">
+    <div class="summary-title">📋 Final Summary — All Phases Complete</div>
+    <div class="summary-grid">
+      <div class="summary-item"><div class="summary-key">Input N</div><div class="summary-val">${N}</div></div>
+      <div class="summary-item"><div class="summary-key">Prime Factorization</div><div class="summary-val">${p2.factorString}</div></div>
+      <div class="summary-item"><div class="summary-key">Euler's Totient</div><div class="summary-val">φ(${N}) = ${p3.phi}</div></div>
+      <div class="summary-item"><div class="summary-key">Euler's Theorem</div><div class="summary-val">${base}^${p3.phi} mod ${N} = ${p4.result} ${p4.verify?'✓':'?'}</div></div>
+      <div class="summary-item"><div class="summary-key">RSA Keys</div><div class="summary-val">${p5.skipped ? 'N/A' : `e=${p5.e}, d=${p5.d}`}</div></div>
+      <div class="summary-item"><div class="summary-key">Reasoning Types</div><div class="summary-val" style="font-size:var(--text-xs)">ARITH · PRIME · MOD · CRYPTO</div></div>
+    </div>
+    <button class="json-toggle" onclick="toggleJSON('json-summary')" style="margin-top:var(--space-6)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 8l-4 4 4 4M17 8l4 4-4 4M14 4l-4 16"/></svg>
+      View full JSON summary
+    </button>
+    <div class="json-panel" id="json-summary">${renderJSON(summaryData)}</div>
+  </div>`;
+
+  el.innerHTML = html;
+
+  // stagger animations
+  setTimeout(() => {
+    document.querySelectorAll('.phase-card').forEach((c,i) => {
+      setTimeout(() => c.classList.add('visible'), i * 80);
+    });
+  }, 50);
+}
+
+// ─── Controls ────────────────────────────────────────────────────────────────
+
+function togglePhase(header) {
+  header.closest('.phase-card').classList.toggle('collapsed');
+}
+function toggleJSON(id) {
+  document.getElementById(id)?.classList.toggle('open');
+}
+function setPreset(n, b, e) {
+  document.getElementById('nInput').value = n;
+  document.getElementById('baseInput').value = b;
+  document.getElementById('expInput').value = e;
+  runAll();
+}
+
+function runAll() {
+  const N = parseInt(document.getElementById('nInput').value, 10);
+  const base = parseInt(document.getElementById('baseInput').value, 10) || 2;
+  const eKey = parseInt(document.getElementById('expInput').value, 10) || 17;
+
+  if (isNaN(N) || N < 2) {
+    document.getElementById('outputArea').innerHTML =
+      `<div class="summary-card visible" style="border-color:var(--color-error)">
+        <div class="summary-title" style="color:var(--color-error)">⚠ Validation Error</div>
+        <p>N must be an integer ≥ 2. You entered: ${document.getElementById('nInput').value}</p>
+      </div>`;
+    return;
+  }
+  if (N > 99999) {
+    document.getElementById('outputArea').innerHTML =
+      `<div class="summary-card visible" style="border-color:var(--color-error)">
+        <div class="summary-title" style="color:var(--color-error)">⚠ Input too large</div>
+        <p>For visual clarity, N is limited to 99,999 in this demo.</p>
+      </div>`;
+    return;
+  }
+
+  const data = computeAll(N, base, eKey);
+  renderAll(data, N, base, eKey);
+}
+
+// Theme toggle
+(function(){
+  const t = document.querySelector('[data-theme-toggle]');
+  const r = document.documentElement;
+  let d = matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+  r.setAttribute('data-theme', d);
+  t && t.addEventListener('click', () => {
+    d = d === 'dark' ? 'light' : 'dark';
+    r.setAttribute('data-theme', d);
+    t.innerHTML = d === 'dark'
+      ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+      : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
+  });
+})();
+
+// Run on load with default
+window.addEventListener('DOMContentLoaded', () => runAll());
+</script>
+</body>
+</html>
